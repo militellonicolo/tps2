@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prima Guerra Mondiale & Battaglia di Caporetto (1917) - Archivio a Microservizi XHR</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Lora', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        pergamena: {
+                            50: '#faf8f3',
+                            100: '#f4efe4',
+                            200: '#e8dec8',
+                            300: '#d8c7a3',
+                            800: '#3c3428',
+                            900: '#262018',
+                        },
+                        grigioverde: {
+                            50: '#f3f5f2',
+                            100: '#e2e7df',
+                            500: '#5c6b57',
+                            600: '#495645',
+                            700: '#394436',
+                            800: '#2c3429',
+                            900: '#1f251d',
+                        },
+                        bordeaux: {
+                            600: '#8b2626',
+                            700: '#721c1c',
+                            800: '#581414',
+                        },
+                        oro: {
+                            500: '#b88b3a',
+                            600: '#9a712a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f4efe4;
+            color: #262018;
+            background-image: radial-gradient(#d8c7a3 0.5px, transparent 0.5px);
+            background-size: 20px 20px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #e8dec8;
+            border-radius: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #5c6b57;
+            border-radius: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #394436;
+        }
+
+        @keyframes dashFlow {
+            to {
+                stroke-dashoffset: -24;
+            }
+        }
+        .animate-arrow-attack {
+            stroke-dasharray: 8, 4;
+            animation: dashFlow 1.2s linear infinite;
+        }
+        .animate-arrow-retreat {
+            stroke-dasharray: 6, 6;
+            animation: dashFlow 1.8s linear infinite;
+        }
+
+        @keyframes pulseRing {
+            0% { transform: scale(0.8); opacity: 0.85; }
+            70% { transform: scale(2.1); opacity: 0; }
+            100% { transform: scale(2.1); opacity: 0; }
+        }
+        .pulse-marker {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: pulseRing 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        .front-line-transition {
+            transition: all 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+    <header class="bg-grigioverde-900 text-pergamena-50 border-b-4 border-oro-500 shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex items-start sm:items-center gap-3">
+                    <div class="bg-bordeaux-700 p-2.5 rounded-lg border border-oro-500/60 shadow-inner shrink-0 mt-0.5 sm:mt-0">
+                        <i class="fa-solid fa-landmark text-oro-500 text-xl sm:text-2xl"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs uppercase tracking-widest text-oro-500 font-semibold">Archivio Storico Digitale • 1914–1918</span>
+                            <span class="hidden sm:inline text-pergamena-300/40">|</span>
+                            <span class="text-xs text-pergamena-200 bg-grigioverde-800 px-2 py-0.5 rounded border border-grigioverde-600">Focus: Ottobre–Novembre 1917</span>
+                        </div>
+                        <h1 class="font-serif text-lg sm:text-2xl font-bold tracking-tight text-pergamena-50 leading-tight">
+                            La Grande Guerra e la Battaglia di Caporetto
+                        </h1>
+                    </div>
+                </div>
+
+                <div class="bg-grigioverde-800/95 border border-grigioverde-600 rounded-xl p-2.5 flex flex-wrap items-center justify-between sm:justify-end gap-2 sm:gap-3 shadow-sm">
+                    <div class="flex items-center gap-2">
+                        <span id="xhr-global-dot" class="h-2.5 w-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span class="text-xs font-mono font-medium text-pergamena-200">Microservizi XHR:</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+                        <span id="badge-dati1GM" class="px-2 py-0.5 rounded bg-grigioverde-900 border border-grigioverde-600 text-pergamena-300 transition-colors" title="Endpoint: /api/v1/dati1GM.json">
+                            <i class="fa-solid fa-spinner fa-spin mr-1"></i>dati1GM.json
+                        </span>
+                        <span id="badge-morti1GM" class="px-2 py-0.5 rounded bg-grigioverde-900 border border-grigioverde-600 text-pergamena-300 transition-colors" title="Endpoint: /api/v1/morti1GM.json">
+                            <i class="fa-solid fa-spinner fa-spin mr-1"></i>morti1GM.json
+                        </span>
+                        <span id="badge-caporetto" class="px-2 py-0.5 rounded bg-grigioverde-900 border border-grigioverde-600 text-pergamena-300 transition-colors" title="Endpoint: /api/v1/cronologia_caporetto.json">
+                            <i class="fa-solid fa-spinner fa-spin mr-1"></i>cronologia_caporetto.json
+                        </span>
+                    </div>
+                    <button id="btn-inspect-xhr" type="button" class="text-xs bg-oro-600 hover:bg-oro-500 text-white px-2.5 py-1 rounded-lg font-medium transition flex items-center gap-1 shadow-sm" title="Visualizza log chiamate XMLHttpRequest e payload JSON aggregati">
+                        <i class="fa-solid fa-code"></i>
+                        <span class="hidden sm:inline">Log XHR</span>
+                    </button>
+                </div>
+            </div>
+
+            <nav aria-label="Sezioni principali" class="mt-3 pt-2.5 border-t border-grigioverde-700/80 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <a href="#sezione-caporetto" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-bordeaux-700 text-white hover:bg-bordeaux-600 transition flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-map-location-dot"></i> Mappa & Cronologia Caporetto
+                    </a>
+                    <a href="#sezione-statistiche" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-grigioverde-800 text-pergamena-100 hover:bg-grigioverde-700 border border-grigioverde-600 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-chart-column"></i> Perdite & Mezzi (1GM)
+                    </a>
+                    <a href="#sezione-galleria" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-grigioverde-800 text-pergamena-100 hover:bg-grigioverde-700 border border-grigioverde-600 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-images"></i> Tavole Movimenti Truppe
+                    </a>
+                    <a href="#sezione-fonti" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-grigioverde-800 text-pergamena-100 hover:bg-grigioverde-700 border border-grigioverde-600 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-book-open"></i> Fonti Storiche
+                    </a>
+                </div>
+                <div class="text-xs text-pergamena-300 hidden md:flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-nodes text-oro-500"></i>
+                    <span>Aggregazione relazionale client-side attiva</span>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+
+        <section class="bg-pergamena-50 border border-pergamena-300 rounded-2xl p-5 sm:p-6 shadow-md relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-oro-500/10 rounded-bl-full pointer-events-none"></div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <div class="lg:col-span-8 space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-grigioverde-100 text-grigioverde-800 text-xs font-semibold border border-grigioverde-500/30">
+                        <i class="fa-solid fa-scroll text-bordeaux-700"></i>
+                        <span id="context-period">Caricamento contesto storico...</span>
+                    </div>
+                    <h2 id="context-title" class="font-serif text-2xl sm:text-3xl font-bold text-pergamena-900">
+                        Il Primo Conflitto Mondiale e la Svolta sull'Isonzo
+                    </h2>
+                    <p id="context-summary" class="text-sm sm:text-base text-pergamena-800 leading-relaxed">
+                        Inizializzazione del motore di aggregazione XMLHttpRequest per l'acquisizione dei dati storici...
+                    </p>
+                </div>
+                <div class="lg:col-span-4 grid grid-cols-2 gap-3" id="global-kpi-cards">
+                    <div class="bg-pergamena-100 border border-pergamena-300 rounded-xl p-3.5 text-center">
+                        <div class="text-xs uppercase tracking-wider text-grigioverde-700 font-semibold">Mobilitati Totali</div>
+                        <div id="kpi-global-mobilized" class="font-serif text-xl sm:text-2xl font-bold text-grigioverde-900 mt-1">--</div>
+                        <div class="text-[11px] text-pergamena-800/70 mt-0.5">Fonte: Library of Congress</div>
+                    </div>
+                    <div class="bg-pergamena-100 border border-pergamena-300 rounded-xl p-3.5 text-center">
+                        <div class="text-xs uppercase tracking-wider text-bordeaux-700 font-semibold">Caduti Militari</div>
+                        <div id="kpi-global-killed" class="font-serif text-xl sm:text-2xl font-bold text-bordeaux-700 mt-1">--</div>
+                        <div class="text-[11px] text-pergamena-800/70 mt-0.5">Fonte: Britannica / USHMM</div>
+                    </div>
+                    <div class="bg-pergamena-100 border border-pergamena-300 rounded-xl p-3.5 text-center">
+                        <div class="text-xs uppercase tracking-wider text-grigioverde-700 font-semibold">Nazioni Analizzate</div>
+                        <div id="kpi-global-nations" class="font-serif text-xl sm:text-2xl font-bold text-grigioverde-900 mt-1">--</div>
+                        <div class="text-[11px] text-pergamena-800/70 mt-0.5">Intesa vs Imperi Centrali</div>
+                    </div>
+                    <div class="bg-pergamena-100 border border-pergamena-300 rounded-xl p-3.5 text-center">
+                        <div class="text-xs uppercase tracking-wider text-oro-600 font-semibold">Durata Caporetto</div>
+                        <div class="font-serif text-xl sm:text-2xl font-bold text-oro-600 mt-1">20 Giorni</div>
+                        <div class="text-[11px] text-pergamena-800/70 mt-0.5">24 Ott – 12 Nov 1917</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sezione-caporetto" class="scroll-mt-24 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b-2 border-pergamena-300 pb-3">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-bordeaux-700">Microservizio: cronologia_caporetto.json</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-pergamena-900">
+                        La Battaglia di Caporetto (Dodicesima Battaglia dell'Isonzo)
+                    </h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <label for="filter-sector" class="text-xs font-semibold text-pergamena-800">Settore:</label>
+                    <select id="filter-sector" class="bg-pergamena-50 border border-pergamena-300 text-pergamena-900 text-xs sm:text-sm rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-grigioverde-600 focus:outline-none">
+                        <option value="ALL">Tutti i settori del fronte</option>
+                        <option value="Plezzo - Tolmino">Alto Isonzo (Plezzo - Tolmino)</option>
+                        <option value="Bainsizza - Cividale">Medio Isonzo / Cividale</option>
+                        <option value="Fiume Tagliamento">Linea del Tagliamento</option>
+                        <option value="Fiume Piave - Monte Grappa">Linea del Piave e Grappa</option>
+                    </select>
+
+                    <label for="filter-commander" class="text-xs font-semibold text-pergamena-800 ml-1">Comandante:</label>
+                    <select id="filter-commander" class="bg-pergamena-50 border border-pergamena-300 text-pergamena-900 text-xs sm:text-sm rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-grigioverde-600 focus:outline-none">
+                        <option value="ALL">Tutti i comandanti</option>
+                        <option value="Cadorna">Gen. Luigi Cadorna (ITA)</option>
+                        <option value="Capello">Gen. Luigi Capello (2ª Armata)</option>
+                        <option value="Badoglio">Gen. Pietro Badoglio (XXVII C.A.)</option>
+                        <option value="von Below">Gen. Otto von Below (14ª Armata GER/AUT)</option>
+                        <option value="Boroević">Maresciallo Svetozar Boroević (AUT)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <div class="lg:col-span-7 bg-pergamena-50 border border-pergamena-300 rounded-2xl p-4 sm:p-5 shadow-md flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h3 class="font-serif text-lg font-bold text-pergamena-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-compass text-bordeaux-700"></i>
+                                    <span>Cartina Tattica Animata: Dall'Isonzo al Piave</span>
+                                </h3>
+                                <p id="map-phase-subtitle" class="text-xs text-pergamena-800">Fase selezionata: 24 Ottobre 1917 - Sfondamento a Plezzo e Tolmino</p>
+                            </div>
+                            <span id="map-date-badge" class="px-3 py-1 rounded-full bg-bordeaux-700 text-white font-mono text-xs font-semibold shadow-sm">
+                                24 Ott 1917
+                            </span>
+                        </div>
+
+                        <div class="relative w-full rounded-xl overflow-hidden border-2 border-pergamena-300 bg-[#ebe2cd] shadow-inner">
+                            <svg id="caporetto-map-svg" viewBox="0 0 800 500" class="w-full h-auto block select-none" role="img" aria-label="Mappa tattica animata della Battaglia di Caporetto">
+                                <defs>
+                                    <pattern id="alpine-hatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                                        <line x1="0" y1="0" x2="0" y2="16" stroke="#c8b996" stroke-width="1.2" opacity="0.55" />
+                                    </pattern>
+                                    <marker id="arrow-central" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#8b2626" />
+                                    </marker>
+                                    <marker id="arrow-italy" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2f5d62" />
+                                    </marker>
+                                </defs>
+
+                                <rect width="800" height="500" fill="#efe6d2" />
+                                <path d="M 0,0 L 800,0 L 800,260 Q 640,210 520,175 Q 360,150 210,165 Q 90,175 0,210 Z" fill="url(#alpine-hatch)" />
+                                <path d="M 0,0 L 800,0 L 800,220 Q 650,180 500,145 Q 320,120 160,140 L 0,160 Z" fill="#dfd2b5" opacity="0.5" />
+
+                                <path d="M 0,435 Q 140,420 260,395 Q 390,365 530,360 Q 670,355 800,375 L 800,500 L 0,500 Z" fill="#bdd1d6" stroke="#8faeb5" stroke-width="1.5" />
+                                <text x="380" y="455" fill="#4e6e75" font-family="Lora, serif" font-style="italic" font-size="16" letter-spacing="4">MARE ADRIATICO</text>
+
+                                <path d="M 175,90 Q 195,180 215,245 Q 245,320 275,392" fill="none" stroke="#4a8999" stroke-width="5" stroke-linecap="round" />
+                                <text x="155" y="290" fill="#2c5d6b" font-size="12" font-weight="700" transform="rotate(68 155,290)">F. PIAVE</text>
+
+                                <path d="M 435,95 Q 455,175 465,240 Q 485,310 515,362" fill="none" stroke="#4a8999" stroke-width="5.5" stroke-linecap="round" />
+                                <text x="435" y="285" fill="#2c5d6b" font-size="12" font-weight="700" transform="rotate(75 435,285)">F. TAGLIAMENTO</text>
+
+                                <path d="M 650,55 Q 665,120 660,180 Q 652,250 645,358" fill="none" stroke="#4a8999" stroke-width="5" stroke-linecap="round" />
+                                <text x="672" y="255" fill="#2c5d6b" font-size="12" font-weight="700" transform="rotate(86 672,255)">F. ISONZO</text>
+
+                                <path id="svg-front-line" class="front-line-transition" d="M 625,52 L 648,95 L 664,132 L 682,175 L 675,235 L 665,305 L 650,356" fill="none" stroke="#394436" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+
+                                <polygon id="svg-occupied-zone" class="front-line-transition" points="625,52 648,95 664,132 682,175 675,235 665,305 650,356 800,375 800,0 625,0" fill="#8b2626" opacity="0.14" />
+
+                                <g id="svg-attack-vectors"></g>
+
+                                <g id="svg-retreat-vectors"></g>
+
+                                <g class="city-node" data-city="Plezzo">
+                                    <circle cx="645" cy="78" r="5" fill="#262018" />
+                                    <text x="655" y="76" font-size="11" font-weight="700" fill="#262018">Plezzo</text>
+                                </g>
+                                <g class="city-node" data-city="Caporetto">
+                                    <circle id="marker-caporetto-pulse" cx="655" cy="112" r="9" fill="#8b2626" class="pulse-marker" />
+                                    <circle cx="655" cy="112" r="6" fill="#8b2626" stroke="#fff" stroke-width="1.5" />
+                                    <text x="666" y="116" font-size="12" font-weight="800" fill="#721c1c">CAPORETTO</text>
+                                </g>
+                                <g class="city-node" data-city="Tolmino">
+                                    <circle cx="668" cy="145" r="5" fill="#262018" />
+                                    <text x="678" y="149" font-size="11" font-weight="700" fill="#262018">Tolmino</text>
+                                </g>
+                                <g class="city-node" data-city="Bainsizza">
+                                    <circle cx="678" cy="185" r="4.5" fill="#394436" />
+                                    <text x="687" y="188" font-size="10.5" font-weight="600" fill="#394436">Bainsizza</text>
+                                </g>
+                                <g class="city-node" data-city="Gorizia">
+                                    <circle cx="662" cy="242" r="5" fill="#262018" />
+                                    <text x="672" y="246" font-size="11" font-weight="700" fill="#262018">Gorizia</text>
+                                </g>
+                                <g class="city-node" data-city="Cividale">
+                                    <circle cx="582" cy="168" r="5" fill="#262018" />
+                                    <text x="530" y="160" font-size="11" font-weight="700" fill="#262018">Cividale</text>
+                                </g>
+                                <g class="city-node" data-city="Udine">
+                                    <rect x="535" y="198" width="9" height="9" fill="#b88b3a" stroke="#262018" stroke-width="1.2" />
+                                    <text x="492" y="218" font-size="11.5" font-weight="800" fill="#262018">Udine (C.S.)</text>
+                                </g>
+                                <g class="city-node" data-city="Codroipo">
+                                    <circle cx="478" cy="235" r="4.5" fill="#262018" />
+                                    <text x="415" y="232" font-size="10.5" font-weight="600" fill="#262018">Codroipo</text>
+                                </g>
+                                <g class="city-node" data-city="Vittorio">
+                                    <circle cx="242" cy="212" r="4.5" fill="#262018" />
+                                    <text x="250" y="215" font-size="10.5" font-weight="600" fill="#262018">Conegliano</text>
+                                </g>
+                                <g class="city-node" data-city="Monte Grappa">
+                                    <polygon points="135,172 143,186 127,186" fill="#5c6b57" stroke="#262018" stroke-width="1" />
+                                    <text x="58" y="178" font-size="11" font-weight="800" fill="#2c3429">M.te Grappa</text>
+                                </g>
+                                <g class="city-node" data-city="Treviso">
+                                    <circle cx="212" cy="322" r="5" fill="#262018" />
+                                    <text x="158" y="326" font-size="11" font-weight="700" fill="#262018">Treviso</text>
+                                </g>
+                                <g class="city-node" data-city="Venezia">
+                                    <circle cx="235" cy="392" r="5.5" fill="#262018" />
+                                    <text x="172" y="405" font-size="11.5" font-weight="800" fill="#262018">Venezia</text>
+                                </g>
+
+                                <text x="710" y="40" font-size="11" font-weight="800" fill="#8b2626" opacity="0.85">14ª ARMATA</text>
+                                <text x="710" y="53" font-size="9.5" font-weight="600" fill="#8b2626" opacity="0.85">(Austro-Tedesca)</text>
+
+                                <text x="310" y="130" font-size="11" font-weight="800" fill="#394436" opacity="0.85">REGIO ESERCITO</text>
+                                <text x="310" y="143" font-size="9.5" font-weight="600" fill="#394436" opacity="0.85">(2ª e 3ª Armata)</text>
+                            </svg>
+
+                            <div class="bg-pergamena-50/95 backdrop-blur-xs border-t border-pergamena-300 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-pergamena-900">
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <span class="flex items-center gap-1.5 font-medium">
+                                        <span class="w-4 h-1 bg-grigioverde-700 inline-block rounded"></span> Linea del Fronte
+                                    </span>
+                                    <span class="flex items-center gap-1.5 font-medium">
+                                        <span class="w-4 h-0.5 border-t-2 border-dashed border-bordeaux-600 inline-block"></span> Offensiva Austro-Tedesca
+                                    </span>
+                                    <span class="flex items-center gap-1.5 font-medium">
+                                        <span class="w-4 h-0.5 border-t-2 border-dashed border-[#2f5d62] inline-block"></span> Ripiegamento Italiano
+                                    </span>
+                                </div>
+                                <span class="text-pergamena-800/75 italic">Fonte cartografica: Artericerca (1917)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-pergamena-300 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5">
+                                <button id="btn-prev-step" type="button" class="p-2.5 rounded-lg bg-pergamena-200 hover:bg-pergamena-300 text-pergamena-900 transition" title="Fase precedente">
+                                    <i class="fa-solid fa-backward-step"></i>
+                                </button>
+                                <button id="btn-play-pause" type="button" class="px-4 py-2 rounded-lg bg-grigioverde-700 hover:bg-grigioverde-600 text-white font-medium text-xs sm:text-sm transition flex items-center gap-2 shadow-sm">
+                                    <i id="icon-play-pause" class="fa-solid fa-play"></i>
+                                    <span id="label-play-pause">Avvia Animazione</span>
+                                </button>
+                                <button id="btn-next-step" type="button" class="p-2.5 rounded-lg bg-pergamena-200 hover:bg-pergamena-300 text-pergamena-900 transition" title="Fase successiva">
+                                    <i class="fa-solid fa-forward-step"></i>
+                                </button>
+                            </div>
+                            <div class="text-xs font-mono text-pergamena-800 bg-pergamena-100 px-2.5 py-1 rounded border border-pergamena-300">
+                                Fase <span id="step-counter" class="font-bold text-bordeaux-700">1</span> di <span id="step-total">7</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="text-[11px] font-mono text-pergamena-800 shrink-0">24 Ott</span>
+                            <input id="timeline-slider" type="range" min="0" max="6" value="0" class="w-full accent-bordeaux-700 cursor-pointer h-2 bg-pergamena-200 rounded-lg" aria-label="Slider temporale Battaglia di Caporetto">
+                            <span class="text-[11px] font-mono text-pergamena-800 shrink-0">12 Nov</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-pergamena-50 border border-pergamena-300 rounded-2xl p-4 sm:p-5 shadow-md flex flex-col">
+                    <div class="flex items-center justify-between border-b border-pergamena-300 pb-2.5 mb-3">
+                        <h3 class="font-serif text-lg font-bold text-pergamena-900 flex items-center gap-2">
+                            <i class="fa-solid fa-list-ol text-grigioverde-700"></i>
+                            <span>Diario Operativo (24 Ott – 12 Nov)</span>
+                        </h3>
+                        <span id="events-count-badge" class="text-xs font-mono bg-grigioverde-100 text-grigioverde-800 px-2 py-0.5 rounded border border-grigioverde-500/30">
+                            7 eventi
+                        </span>
+                    </div>
+
+                    <div id="caporetto-timeline-listbox" role="listbox" aria-label="Cronologia degli eventi della Battaglia di Caporetto" class="flex-grow max-h-[380px] overflow-y-auto custom-scrollbar space-y-2 pr-1">
+                    </div>
+
+                    <div id="selected-event-detail" class="mt-3 pt-3 border-t-2 border-pergamena-300 bg-pergamena-100/80 rounded-xl p-3.5 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span id="detail-sector" class="text-[11px] font-bold uppercase tracking-wider text-grigioverde-700 bg-grigioverde-100 px-2 py-0.5 rounded">Settore</span>
+                            <span id="detail-commander" class="text-[11px] font-mono text-pergamena-800">Comandanti</span>
+                        </div>
+                        <h4 id="detail-title" class="font-serif font-bold text-base text-pergamena-900">Titolo Evento</h4>
+                        <p id="detail-description" class="text-xs sm:text-sm text-pergamena-800 leading-relaxed">Descrizione operativa.</p>
+                        <div class="grid grid-cols-3 gap-2 pt-1.5 border-t border-pergamena-300/70 text-center">
+                            <div>
+                                <div class="text-[10px] uppercase text-pergamena-800/70">Avanzata</div>
+                                <div id="detail-advance" class="font-mono text-xs font-bold text-bordeaux-700">--</div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] uppercase text-pergamena-800/70">Prigionieri ITA</div>
+                                <div id="detail-prisoners" class="font-mono text-xs font-bold text-pergamena-900">--</div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] uppercase text-pergamena-800/70">Tattica</div>
+                                <div id="detail-tactic" class="font-mono text-xs font-bold text-grigioverde-800 truncate">--</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="sezione-statistiche" class="scroll-mt-24 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b-2 border-pergamena-300 pb-3">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-grigioverde-700">Join Relazionale: dati1GM.json + morti1GM.json</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-pergamena-900">
+                        Bilancio Umano, Mobilitazione e Mezzi Bellici (1914–1918)
+                    </h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold text-pergamena-800">Schieramento:</span>
+                    <div class="inline-flex rounded-lg bg-pergamena-200 p-1 border border-pergamena-300" role="group">
+                        <button type="button" data-coalition="ALL" class="coalition-btn px-3 py-1 rounded-md text-xs font-semibold bg-grigioverde-800 text-white shadow-xs transition">Tutte le Potenze</button>
+                        <button type="button" data-coalition="Intesa" class="coalition-btn px-3 py-1 rounded-md text-xs font-semibold text-pergamena-900 hover:bg-pergamena-100 transition">Triplice Intesa</button>
+                        <button type="button" data-coalition="Imperi Centrali" class="coalition-btn px-3 py-1 rounded-md text-xs font-semibold text-pergamena-900 hover:bg-pergamena-100 transition">Imperi Centrali</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-6 bg-pergamena-50 border border-pergamena-300 rounded-2xl p-5 shadow-md space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-serif text-lg font-bold text-pergamena-900">Caduti Militari e Civili per Nazione</h3>
+                            <p class="text-xs text-pergamena-800">Dati aggregati da <code>morti1GM.json</code> (Encyclopædia Britannica & USHMM)</p>
+                        </div>
+                        <i class="fa-solid fa-skull-crossbones text-bordeaux-700 text-lg"></i>
+                    </div>
+                    <div id="casualties-chart-container" class="space-y-3 pt-1">
+                    </div>
+                    <div class="pt-2 border-t border-pergamena-300 flex items-center justify-between text-xs text-pergamena-800">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-bordeaux-700 inline-block"></span> Caduti Militari</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-oro-500 inline-block"></span> Vittime Civili</span>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-6 bg-pergamena-50 border border-pergamena-300 rounded-2xl p-5 shadow-md space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-serif text-lg font-bold text-pergamena-900">Sforzo Bellico, Artiglieria e Aviazione</h3>
+                            <p class="text-xs text-pergamena-800">Dati strutturali da <code>dati1GM.json</code> (Library of Congress & Musei Storici)</p>
+                        </div>
+                        <i class="fa-solid fa-jet-fighter-up text-grigioverde-700 text-lg"></i>
+                    </div>
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="border-b-2 border-pergamena-300 text-pergamena-900 font-serif bg-pergamena-100">
+                                    <th class="py-2.5 px-2.5">Nazione</th>
+                                    <th class="py-2.5 px-2 text-right">Mobilitati</th>
+                                    <th class="py-2.5 px-2 text-right">Artiglieria</th>
+                                    <th class="py-2.5 px-2 text-right">Velivoli</th>
+                                    <th class="py-2.5 px-2.5 text-right">Tasso Perdite</th>
+                                </tr>
+                            </thead>
+                            <tbody id="nations-stats-tbody" class="divide-y divide-pergamena-200">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-grigioverde-900 text-pergamena-50 border border-oro-500/50 rounded-2xl p-5 shadow-md">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <span class="text-xs uppercase tracking-widest text-oro-500 font-semibold">Focus Specifico • Regno d'Italia</span>
+                        <h3 class="font-serif text-xl font-bold">L'impatto di Caporetto sul bilancio complessivo italiano nella Grande Guerra</h3>
+                        <p class="text-xs sm:text-sm text-pergamena-200 max-w-3xl">
+                            Nella sola ritirata dall'Isonzo al Piave (ottobre-novembre 1917), il Regio Esercito perse circa il 45% di tutti i prigionieri catturati nell'intero conflitto e oltre 3.150 pezzi d'artiglieria, richiedendo una completa riorganizzazione industriale e tattica sotto il comando di Armando Diaz.
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3 shrink-0 text-center">
+                        <div class="bg-grigioverde-800 border border-grigioverde-600 rounded-xl p-3">
+                            <div class="text-[11px] text-pergamena-300">Prigionieri Caporetto</div>
+                            <div class="font-mono text-lg sm:text-xl font-bold text-oro-500">~293.000</div>
+                            <div class="text-[10px] text-pergamena-300/70">su 600.000 totali</div>
+                        </div>
+                        <div class="bg-grigioverde-800 border border-grigioverde-600 rounded-xl p-3">
+                            <div class="text-[11px] text-pergamena-300">Cannoni Persi</div>
+                            <div class="font-mono text-lg sm:text-xl font-bold text-bordeaux-600 bg-pergamena-50 px-1.5 rounded mt-0.5">3.152</div>
+                            <div class="text-[10px] text-pergamena-300/70">su ~7.000 schierati</div>
+                        </div>
+                        <div class="bg-grigioverde-800 border border-grigioverde-600 rounded-xl p-3">
+                            <div class="text-[11px] text-pergamena-300">Sbandati Riuniti</div>
+                            <div class="font-mono text-lg sm:text-xl font-bold text-emerald-400">~350.000</div>
+                            <div class="text-[10px] text-pergamena-300/70">Linea del Piave</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sezione-galleria" class="scroll-mt-24 space-y-4">
+            <div class="border-b-2 border-pergamena-300 pb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-oro-600">Cartografia Storica Comparata</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-pergamena-900">
+                    Tavole Illustrative dei Movimenti delle Truppe
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <article class="bg-pergamena-50 border border-pergamena-300 rounded-2xl overflow-hidden shadow-md flex flex-col">
+                    <div class="bg-[#e6dcc4] p-4 border-b border-pergamena-300">
+                        <svg viewBox="0 0 320 170" class="w-full h-36 rounded-lg border border-pergamena-300 bg-[#f4efe4]">
+                            <path d="M 40,20 L 280,20 L 280,150 L 40,150 Z" fill="none" stroke="#c8b996" stroke-dasharray="3,3" />
+                            <path d="M 70,40 L 140,85 L 70,130" fill="none" stroke="#8b2626" stroke-width="3" marker-end="url(#arrow-central)" />
+                            <path d="M 70,85 L 230,85" fill="none" stroke="#8b2626" stroke-width="4" stroke-dasharray="6,3" />
+                            <rect x="175" y="45" width="40" height="22" rx="3" fill="#394436" />
+                            <text x="195" y="59" font-size="8" fill="#fff" text-anchor="middle">Caposaldi</text>
+                            <rect x="175" y="105" width="40" height="22" rx="3" fill="#394436" />
+                            <text x="195" y="119" font-size="8" fill="#fff" text-anchor="middle">Cime</text>
+                            <circle cx="245" cy="85" r="9" fill="#b88b3a" opacity="0.8" />
+                            <text x="245" y="106" font-size="8" font-weight="bold" fill="#262018" text-anchor="middle">Fondovalle</text>
+                        </svg>
+                    </div>
+                    <div class="p-4 flex-grow flex flex-col justify-between space-y-2">
+                        <div>
+                            <span class="text-[11px] font-mono text-bordeaux-700 font-semibold">Tavola I • Dottrina Hutier</span>
+                            <h3 class="font-serif font-bold text-base text-pergamena-900 mt-0.5">Infiltrazione nei Fondovalle (Stoßtruppen)</h3>
+                            <p class="text-xs text-pergamena-800 mt-1 leading-relaxed">
+                                Le unità d'assalto tedesche aggirarono le postazioni italiane sulle alture avanzando rapidamente lungo il fondovalle dell'Isonzo e del Natisone, recidendo le linee telefoniche e i comandi di retrovia.
+                            </p>
+                        </div>
+                        <button type="button" onclick="jumpToCaporettoStep(0)" class="text-xs font-semibold text-bordeaux-700 hover:text-bordeaux-800 flex items-center gap-1 pt-2">
+                            <span>Osserva nella mappa interattiva (Fase 1)</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </article>
+
+                <article class="bg-pergamena-50 border border-pergamena-300 rounded-2xl overflow-hidden shadow-md flex flex-col">
+                    <div class="bg-[#e6dcc4] p-4 border-b border-pergamena-300">
+                        <svg viewBox="0 0 320 170" class="w-full h-36 rounded-lg border border-pergamena-300 bg-[#f4efe4]">
+                            <path d="M 160,15 Q 170,85 180,155" fill="none" stroke="#4a8999" stroke-width="6" />
+                            <text x="148" y="85" font-size="8" font-weight="bold" fill="#2c5d6b" transform="rotate(82 148,85)">TAGLIAMENTO</text>
+                            <path d="M 270,50 L 185,78" fill="none" stroke="#2f5d62" stroke-width="2.5" stroke-dasharray="4,3" />
+                            <path d="M 275,95 L 188,92" fill="none" stroke="#2f5d62" stroke-width="2.5" stroke-dasharray="4,3" />
+                            <path d="M 265,135 L 192,115" fill="none" stroke="#2f5d62" stroke-width="2.5" stroke-dasharray="4,3" />
+                            <rect x="155" y="75" width="32" height="10" fill="#b88b3a" stroke="#262018" />
+                            <text x="115" y="83" font-size="8" font-weight="bold" fill="#721c1c">Ponti Codroipo</text>
+                        </svg>
+                    </div>
+                    <div class="p-4 flex-grow flex flex-col justify-between space-y-2">
+                        <div>
+                            <span class="text-[11px] font-mono text-grigioverde-700 font-semibold">Tavola II • Logistica e Ripiegamento</span>
+                            <h3 class="font-serif font-bold text-base text-pergamena-900 mt-0.5">L'Imbuto ai Ponti del Tagliamento</h3>
+                            <p class="text-xs text-pergamena-800 mt-1 leading-relaxed">
+                                Oltre un milione di soldati e centinaia di migliaia di profughi civili conversero verso i pochi ponti sul Tagliamento (Codroipo, Latisana, Pinzano), causando congestioni critiche sotto la pressione nemica.
+                            </p>
+                        </div>
+                        <button type="button" onclick="jumpToCaporettoStep(3)" class="text-xs font-semibold text-grigioverde-700 hover:text-grigioverde-900 flex items-center gap-1 pt-2">
+                            <span>Osserva nella mappa interattiva (Fase 4)</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </article>
+
+                <article class="bg-pergamena-50 border border-pergamena-300 rounded-2xl overflow-hidden shadow-md flex flex-col">
+                    <div class="bg-[#e6dcc4] p-4 border-b border-pergamena-300">
+                        <svg viewBox="0 0 320 170" class="w-full h-36 rounded-lg border border-pergamena-300 bg-[#f4efe4]">
+                            <path d="M 60,55 L 130,55 L 155,150" fill="none" stroke="#394436" stroke-width="5" stroke-linecap="round" />
+                            <polygon points="85,35 100,55 70,55" fill="#5c6b57" stroke="#262018" />
+                            <text x="85" y="28" font-size="8" font-weight="bold" fill="#262018" text-anchor="middle">M.te Grappa</text>
+                            <path d="M 135,55 Q 145,100 160,150" fill="none" stroke="#4a8999" stroke-width="4" />
+                            <text x="172" y="110" font-size="8" font-weight="bold" fill="#2c5d6b">F. Piave</text>
+                            <path d="M 95,15 L 95,32" fill="none" stroke="#8b2626" stroke-width="2.5" />
+                            <path d="M 210,85 L 165,85" fill="none" stroke="#8b2626" stroke-width="2.5" />
+                        </svg>
+                    </div>
+                    <div class="p-4 flex-grow flex flex-col justify-between space-y-2">
+                        <div>
+                            <span class="text-[11px] font-mono text-oro-600 font-semibold">Tavola III • Difesa ad Oltranza</span>
+                            <h3 class="font-serif font-bold text-base text-pergamena-900 mt-0.5">Il Pernio del Grappa e la Linea del Piave</h3>
+                            <p class="text-xs text-pergamena-800 mt-1 leading-relaxed">
+                                Accorciando il fronte di oltre 150 km, il Regio Esercito saldò la difesa tra il massiccio del Monte Grappa e il corso del Piave, arrestando definitivamente l'avanzata austro-tedesca il 12 novembre 1917.
+                            </p>
+                        </div>
+                        <button type="button" onclick="jumpToCaporettoStep(6)" class="text-xs font-semibold text-oro-600 hover:text-oro-500 flex items-center gap-1 pt-2">
+                            <span>Osserva nella mappa interattiva (Fase 7)</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section id="sezione-fonti" class="scroll-mt-24 bg-pergamena-50 border border-pergamena-300 rounded-2xl p-5 sm:p-6 shadow-md space-y-4">
+            <div class="border-b border-pergamena-300 pb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-grigioverde-700">Metodologia & Storiografia</span>
+                <h2 class="font-serif text-2xl font-bold text-pergamena-900">Fonti Archivistiche e Bibliografiche Utilizzate</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                <div class="bg-pergamena-100 p-3.5 rounded-xl border border-pergamena-300 space-y-1">
+                    <div class="font-bold text-pergamena-900"><i class="fa-solid fa-building-columns text-bordeaux-700 mr-1"></i> Ufficio Storico Stato Maggiore Esercito</div>
+                    <p class="text-pergamena-800"><em>L'Esercito Italiano nella Grande Guerra (1915–1918)</em>, Vol. IV: Le operazioni del 1917 (Tomo 3°, Gli avvenimenti dell'ottobre-novembre).</p>
+                </div>
+                <div class="bg-pergamena-100 p-3.5 rounded-xl border border-pergamena-300 space-y-1">
+                    <div class="font-bold text-pergamena-900"><i class="fa-solid fa-book text-grigioverde-700 mr-1"></i> Library of Congress & Britannica</div>
+                    <p class="text-pergamena-800">Statistiche comparate sulla mobilitazione, i caduti militari e le vittime civili delle potenze belligeranti (1914–1918).</p>
+                </div>
+                <div class="bg-pergamena-100 p-3.5 rounded-xl border border-pergamena-300 space-y-1">
+                    <div class="font-bold text-pergamena-900"><i class="fa-solid fa-map text-oro-600 mr-1"></i> Archivio Cartografico Artericerca</div>
+                    <p class="text-pergamena-800">Rilievi topografici delle linee difensive sull'Alto Isonzo, sul Tagliamento e sul sistema Monte Grappa – Fiume Piave.</p>
+                </div>
+                <div class="bg-pergamena-100 p-3.5 rounded-xl border border-pergamena-300 space-y-1">
+                    <div class="font-bold text-pergamena-900"><i class="fa-solid fa-feather-pointed text-bordeaux-700 mr-1"></i> Studi Storiografici Moderni</div>
+                    <p class="text-pergamena-800">M. Isnenghi, G. Rochat, <em>La Grande Guerra 1914–1918</em>; A. Barbero, <em>Caporetto</em> (Laterza).</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-grigioverde-900 text-pergamena-300 border-t-2 border-oro-500/60 py-5 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+            <div>
+                <span class="font-serif font-semibold text-pergamena-100">Archivio Storico Digitale 1914–1918</span> • Simulazione didattica ad architettura distribuitaclient-side (XMLHttpRequest).
+            </div>
+            <div class="font-mono text-pergamena-300/80">
+                Dataset aggregati: 3 endpoint JSON • Stato: <span id="footer-status" class="text-emerald-400">Sincronizzato</span>
+            </div>
+        </div>
+    </footer>
+
+    <div id="xhr-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="xhr-modal-title">
+        <div class="bg-grigioverde-900 text-pergamena-50 border-2 border-oro-500 rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 bg-grigioverde-800 border-b border-grigioverde-600 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-terminal text-oro-500"></i>
+                    <h3 id="xhr-modal-title" class="font-mono font-bold text-sm sm:text-base">Ispezione Traffico XMLHttpRequest & Join JSON</h3>
+                </div>
+                <button id="btn-close-xhr-modal" type="button" class="text-pergamena-300 hover:text-white p-1.5 rounded-lg hover:bg-grigioverde-700 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-5 overflow-y-auto custom-scrollbar space-y-4 text-xs font-mono">
+                <div class="space-y-1.5">
+                    <div class="text-oro-500 font-semibold uppercase">1. Log Chiamate Asincrone XMLHttpRequest</div>
+                    <div id="xhr-log-entries" class="bg-black/50 border border-grigioverde-700 rounded-xl p-3 space-y-1.5 text-emerald-400">
+                    </div>
+                </div>
+                <div class="space-y-1.5">
+                    <div class="text-oro-500 font-semibold uppercase">2. Struttura Relazionale Aggregata (Anteprima)</div>
+                    <pre id="xhr-aggregated-preview" class="bg-black/50 border border-grigioverde-700 rounded-xl p-3 overflow-x-auto text-pergamena-200 max-h-64 custom-scrollbar"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const MOCK_MICROSERVICES_DB = {
+            "/api/v1/dati1GM.json": {
+                meta: {
+                    period: "28 Luglio 1914 – 11 Novembre 1918",
+                    title: "Il Primo Conflitto Mondiale e la Svolta sull'Isonzo",
+                    summary: "Conflitto globale che coinvolse le principali potenze industriali divise tra Triplice Intesa e Imperi Centrali. Sul fronte italiano, dopo undici logoranti battaglie lungo il fiume Isonzo, l'offensiva austro-tedesca dell'ottobre 1917 a Caporetto impose un ripiegamento strategico di 150 km fino alla linea difensiva del Piave e del Monte Grappa."
+                },
+                nations: [
+                    { code: "RUS", name: "Impero Russo", coalition: "Intesa", mobilized: 12000000, artillery: 16000, aircraft: 2400 },
+                    { code: "FRA", name: "Francia", coalition: "Intesa", mobilized: 8410000, artillery: 17500, aircraft: 4800 },
+                    { code: "GBR", name: "Impero Britannico", coalition: "Intesa", mobilized: 8904000, artillery: 14200, aircraft: 5100 },
+                    { code: "ITA", name: "Regno d'Italia", coalition: "Intesa", mobilized: 5615000, artillery: 7100, aircraft: 1850 },
+                    { code: "USA", name: "Stati Uniti", coalition: "Intesa", mobilized: 4355000, artillery: 4200, aircraft: 1400 },
+                    { code: "GER", name: "Impero Tedesco", coalition: "Imperi Centrali", mobilized: 11000000, artillery: 21000, aircraft: 5300 },
+                    { code: "AUT", name: "Austria-Ungheria", coalition: "Imperi Centrali", mobilized: 7800000, artillery: 11500, aircraft: 1900 },
+                    { code: "TUR", name: "Impero Ottomano", coalition: "Imperi Centrali", mobilized: 2850000, artillery: 2900, aircraft: 450 }
+                ]
+            },
+            "/api/v1/morti1GM.json": {
+                source: "Encyclopædia Britannica & USHMM",
+                casualties: [
+                    { code: "RUS", militaryKilled: 1700000, civilianKilled: 1500000, wounded: 4950000 },
+                    { code: "FRA", militaryKilled: 1357800, civilianKilled: 300000, wounded: 4266000 },
+                    { code: "GBR", militaryKilled: 908371, civilianKilled: 109000, wounded: 2090212 },
+                    { code: "ITA", militaryKilled: 650000, civilianKilled: 589000, wounded: 947000 },
+                    { code: "USA", militaryKilled: 116516, civilianKilled: 757, wounded: 204002 },
+                    { code: "GER", militaryKilled: 1773700, civilianKilled: 426000, wounded: 4216058 },
+                    { code: "AUT", militaryKilled: 1200000, civilianKilled: 467000, wounded: 3620000 },
+                    { code: "TUR", militaryKilled: 325000, civilianKilled: 2150000, wounded: 400000 }
+                ]
+            },
+            "/api/v1/cronologia_caporetto.json": {
+                battleName: "Dodicesima Battaglia dell'Isonzo (Caporetto)",
+                phases: [
+                    {
+                        id: 0,
+                        dateShort: "24 Ott 1917",
+                        dateFull: "24 Ottobre 1917 • Ore 02:00",
+                        title: "Bombardamento a gas e sfondamento a Plezzo e Tolmino",
+                        sector: "Plezzo - Tolmino",
+                        commanders: ["von Below", "Badoglio", "Capello"],
+                        commanderLabel: "von Below (GER) vs Badoglio / Capello (ITA)",
+                        description: "Sotto una pioggia gelida e fitta nebbia, l'artiglieria della 14ª Armata austro-tedesca apre il fuoco con granate a gas (fosgene e difosgene) nella conca di Plezzo e a Tolmino. Le Stoßtruppen tedesche penetrano lungo il fondovalle dell'Isonzo arrivando a Caporetto nel pomeriggio.",
+                        advanceKm: "+22 km",
+                        prisonersIta: "~28.000",
+                        tactic: "Infiltrazione Hutier",
+                        frontPath: "M 625,52 L 615,92 L 620,128 L 642,162 L 675,235 L 665,305 L 650,356",
+                        occupiedPoints: "625,52 615,92 620,128 642,162 675,235 665,305 650,356 800,375 800,0 625,0",
+                        attackArrows: [
+                            { x1: 685, y1: 68, x2: 625, y2: 88 },
+                            { x1: 695, y1: 138, x2: 632, y2: 122 }
+                        ],
+                        retreatArrows: [
+                            { x1: 635, y1: 115, x2: 595, y2: 145 }
+                        ],
+                        focusCoords: { cx: 655, cy: 112 }
+                    },
+                    {
+                        id: 1,
+                        dateShort: "25–26 Ott 1917",
+                        dateFull: "25–26 Ottobre 1917",
+                        title: "Caduta del Monte Matajur e crollo della 2ª Armata",
+                        sector: "Plezzo - Tolmino",
+                        commanders: ["von Below", "Capello", "Cadorna"],
+                        commanderLabel: "Rommel / von Below vs Comando 2ª Armata",
+                        description: "I reparti d'assalto del Württemberg guidati dal tenente Erwin Rommel conquistano il Monte Matajur catturando migliaia di difensori. Il crollo delle comunicazioni isola i comandi italiani; la 2ª Armata inizia una ritirata disordinata verso la pianura friulana.",
+                        advanceKm: "+38 km",
+                        prisonersIta: "~75.000",
+                        tactic: "Aggiramento Alture",
+                        frontPath: "M 590,55 L 580,105 L 585,155 L 615,205 L 662,255 L 660,310 L 650,356",
+                        occupiedPoints: "590,55 580,105 585,155 615,205 662,255 660,310 650,356 800,375 800,0 590,0",
+                        attackArrows: [
+                            { x1: 645, y1: 95, x2: 588, y2: 125 },
+                            { x1: 645, y1: 135, x2: 595, y2: 160 }
+                        ],
+                        retreatArrows: [
+                            { x1: 605, y1: 165, x2: 555, y2: 192 }
+                        ],
+                        focusCoords: { cx: 615, cy: 135 }
+                    },
+                    {
+                        id: 2,
+                        dateShort: "27–28 Ott 1917",
+                        dateFull: "27–28 Ottobre 1917",
+                        title: "Presa di Cividale, evacuazione di Udine e ritirata della 3ª Armata",
+                        sector: "Bainsizza - Cividale",
+                        commanders: ["Cadorna", "Boroević", "von Below"],
+                        commanderLabel: "Cadorna / Duca d'Aosta vs von Below / Boroević",
+                        description: "Il Comando Supremo italiano abbandona Udine trasferendosi a Treviso e poi a Padova. Per evitare l'accerchiamento sul Carso, Cadorna ordina alla 3ª Armata del Duca d'Aosta di evacuare Gorizia e l'altopiano della Bainsizza ripiegando verso il Tagliamento.",
+                        advanceKm: "+62 km",
+                        prisonersIta: "~145.000",
+                        tactic: "Ripiegamento Generale",
+                        frontPath: "M 530,65 L 525,135 L 535,202 L 560,265 L 585,320 L 605,360",
+                        occupiedPoints: "530,65 525,135 535,202 560,265 585,320 605,360 800,375 800,0 530,0",
+                        attackArrows: [
+                            { x1: 595, y1: 155, x2: 545, y2: 195 },
+                            { x1: 660, y1: 242, x2: 585, y2: 265 }
+                        ],
+                        retreatArrows: [
+                            { x1: 540, y1: 205, x2: 485, y2: 230 },
+                            { x1: 610, y1: 280, x2: 525, y2: 310 }
+                        ],
+                        focusCoords: { cx: 540, cy: 202 }
+                    },
+                    {
+                        id: 3,
+                        dateShort: "29–31 Ott 1917",
+                        dateFull: "29–31 Ottobre 1917",
+                        title: "La battaglia ai ponti del Tagliamento e l'eroismo di Pozzuolo",
+                        sector: "Fiume Tagliamento",
+                        commanders: ["Cadorna", "von Below", "Boroević"],
+                        commanderLabel: "Brigate di Cavalleria (ITA) vs 14ª Armata",
+                        description: "Per proteggere il deflusso delle colonne italiane ai ponti di Codroipo e Latisana, le brigate di cavalleria 'Genova' e 'Novara' si sacrificano a Pozzuolo del Friuli. I ponti sul Tagliamento vengono fatti brillare prima che tutte le retroguardie riescano ad attraversarli.",
+                        advanceKm: "+88 km",
+                        prisonersIta: "~215.000",
+                        tactic: "Difesa di Retroguardia",
+                        frontPath: "M 438,85 L 452,165 L 465,235 L 485,305 L 512,360",
+                        occupiedPoints: "438,85 452,165 465,235 485,305 512,360 800,375 800,0 438,0",
+                        attackArrows: [
+                            { x1: 530, y1: 205, x2: 478, y2: 232 },
+                            { x1: 565, y1: 285, x2: 505, y2: 310 }
+                        ],
+                        retreatArrows: [
+                            { x1: 460, y1: 235, x2: 390, y2: 255 }
+                        ],
+                        focusCoords: { cx: 478, cy: 235 }
+                    },
+                    {
+                        id: 4,
+                        dateShort: "2–4 Nov 1917",
+                        dateFull: "2–4 Novembre 1917",
+                        title: "Forzamento del Tagliamento a Cornino e ritirata al Piave",
+                        sector: "Fiume Tagliamento",
+                        commanders: ["von Below", "Cadorna"],
+                        commanderLabel: "Divisioni Austro-Tedesche vs Retroguardie ITA",
+                        description: "Reparti bosniaci e tedeschi riescono a stabilire una testa di ponte sul medio Tagliamento presso Cornino e Pinzano. La linea fluviale diventa insostenibile: Cadorna ordina il ripiegamento definitivo dietro il fiume Piave e sul massiccio del Monte Grappa.",
+                        advanceKm: "+112 km",
+                        prisonersIta: "~260.000",
+                        tactic: "Manovra di Sganciamento",
+                        frontPath: "M 340,95 L 365,175 L 385,250 L 405,320 L 425,368",
+                        occupiedPoints: "340,95 365,175 385,250 405,320 425,368 800,375 800,0 340,0",
+                        attackArrows: [
+                            { x1: 455, y1: 165, x2: 380, y2: 185 },
+                            { x1: 470, y1: 245, x2: 400, y2: 265 }
+                        ],
+                        retreatArrows: [
+                            { x1: 375, y1: 245, x2: 285, y2: 265 }
+                        ],
+                        focusCoords: { cx: 445, cy: 155 }
+                    },
+                    {
+                        id: 5,
+                        dateShort: "7–9 Nov 1917",
+                        dateFull: "7–9 Novembre 1917",
+                        title: "Schieramento sul Piave e sostituzione di Cadorna con Diaz",
+                        sector: "Fiume Piave - Monte Grappa",
+                        commanders: ["Cadorna", "von Below"],
+                        commanderLabel: "Gen. Armando Diaz subentra a Luigi Cadorna",
+                        description: "Le ultime retroguardie italiane varcano il Piave facendo saltare i ponti di Vidor e della Priula. L'8 novembre il Re Vittorio Emanuele III sostituisce Luigi Cadorna con il generale Armando Diaz al Comando Supremo.",
+                        advanceKm: "+142 km",
+                        prisonersIta: "~285.000",
+                        tactic: "Assestamento Difensivo",
+                        frontPath: "M 135,175 L 185,175 L 205,225 L 235,300 L 272,390",
+                        occupiedPoints: "135,175 185,175 205,225 235,300 272,390 800,375 800,0 135,0",
+                        attackArrows: [
+                            { x1: 295, y1: 215, x2: 225, y2: 235 },
+                            { x1: 315, y1: 295, x2: 250, y2: 305 }
+                        ],
+                        retreatArrows: [
+                            { x1: 235, y1: 255, x2: 195, y2: 270 }
+                        ],
+                        focusCoords: { cx: 212, cy: 245 }
+                    },
+                    {
+                        id: 6,
+                        dateShort: "10–12 Nov 1917",
+                        dateFull: "10–12 Novembre 1917",
+                        title: "Arresto dell'offensiva sul Monte Grappa e sul Piave",
+                        sector: "Fiume Piave - Monte Grappa",
+                        commanders: ["von Below", "Boroević"],
+                        commanderLabel: "4ª e 3ª Armata (ITA) vs Imperi Centrali",
+                        description: "Gli assalti austro-tedeschi sul Monte Grappa e i tentativi di attraversamento del Piave a Zenson vengono respinti con gravi perdite. Esaurita la spinta logistica degli Imperi Centrali, il fronte si stabilizza fino alla vittoria finale del 1918.",
+                        advanceKm: "+150 km (Arresto)",
+                        prisonersIta: "~293.000",
+                        tactic: "Difesa ad Oltranza",
+                        frontPath: "M 120,176 L 182,175 L 205,225 L 235,300 L 272,390",
+                        occupiedPoints: "120,176 182,175 205,225 235,300 272,390 800,375 800,0 120,0",
+                        attackArrows: [
+                            { x1: 135, y1: 140, x2: 135, y2: 168 },
+                            { x1: 265, y1: 285, x2: 238, y2: 295 }
+                        ],
+                        retreatArrows: [],
+                        focusCoords: { cx: 135, cy: 178 }
+                    }
+                ]
+            }
+        };
+
+        (function installMockXhrInterceptor() {
+            const NativeXHR = window.XMLHttpRequest;
+            window.XMLHttpRequest = function () {
+                const xhr = new NativeXHR();
+                let requestUrl = "";
+                let requestMethod = "GET";
+
+                const origOpen = xhr.open;
+                xhr.open = function (method, url, async = true) {
+                    requestMethod = method;
+                    requestUrl = url;
+                    return origOpen.apply(this, arguments);
+                };
+
+                const origSend = xhr.send;
+                xhr.send = function () {
+                    if (MOCK_MICROSERVICES_DB[requestUrl]) {
+                        const simulatedLatency = Math.floor(180 + Math.random() * 260);
+                        setTimeout(() => {
+                            const payload = JSON.stringify(MOCK_MICROSERVICES_DB[requestUrl]);
+                            Object.defineProperty(xhr, "readyState", { value: 4 });
+                            Object.defineProperty(xhr, "status", { value: 200 });
+                            Object.defineProperty(xhr, "statusText", { value: "OK" });
+                            Object.defineProperty(xhr, "responseText", { value: payload });
+                            if (typeof xhr.onreadystatechange === "function") xhr.onreadystatechange();
+                            if (typeof xhr.onload === "function") xhr.onload();
+                        }, simulatedLatency);
+                        return;
+                    }
+                    return origSend.apply(this, arguments);
+                };
+                return xhr;
+            };
+        })();
+
+        const AppState = {
+            aggregatedData: null,
+            xhrLogs: [],
+            currentStepIndex: 0,
+            isPlaying: false,
+            playInterval: null,
+            selectedSector: "ALL",
+            selectedCommander: "ALL",
+            selectedCoalition: "ALL"
+        };
+
+        function fetchMicroserviceXHR(endpoint, badgeId) {
+            return new Promise((resolve, reject) => {
+                const startTime = performance.now();
+                const xhr = new XMLHttpRequest();
+                xhr.open("GET", endpoint, true);
+                xhr.setRequestHeader("Accept", "application/json");
+
+                xhr.onload = function () {
+                    const duration = Math.round(performance.now() - startTime);
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        const parsed = JSON.parse(xhr.responseText);
+                        AppState.xhrLogs.push({
+                            endpoint,
+                            status: xhr.status,
+                            durationMs: duration,
+                            bytes: xhr.responseText.length
+                        });
+
+                        const badge = document.getElementById(badgeId);
+                        if (badge) {
+                            badge.classList.remove("text-pergamena-300", "border-grigioverde-600");
+                            badge.classList.add("text-emerald-300", "border-emerald-500/60", "bg-emerald-950/50");
+                            badge.innerHTML = `<i class="fa-solid fa-check mr-1"></i>${endpoint.split("/").pop()} (${duration}ms)`;
+                        }
+                        resolve(parsed);
+                    } else {
+                        reject(new Error(`Errore HTTP ${xhr.status} su ${endpoint}`));
+                    }
+                };
+
+                xhr.onerror = function () {
+                    reject(new Error(`Errore di rete XMLHttpRequest su ${endpoint}`));
+                };
+
+                xhr.send();
+            });
+        }
+
+        async function bootstrapHistoricalArchive() {
+            try {
+                const [dati1GM, morti1GM, caporetto] = await Promise.all([
+                    fetchMicroserviceXHR("/api/v1/dati1GM.json", "badge-dati1GM"),
+                    fetchMicroserviceXHR("/api/v1/morti1GM.json", "badge-morti1GM"),
+                    fetchMicroserviceXHR("/api/v1/cronologia_caporetto.json", "badge-caporetto")
+                ]);
+
+                const casualtiesByCode = new Map(
+                    morti1GM.casualties.map(item => [item.code, item])
+                );
+
+                const mergedNations = dati1GM.nations.map(nation => {
+                    const losses = casualtiesByCode.get(nation.code) || { militaryKilled: 0, civilianKilled: 0, wounded: 0 };
+                    const totalKilled = losses.militaryKilled + losses.civilianKilled;
+                    const casualtyRate = ((losses.militaryKilled / nation.mobilized) * 100).toFixed(1);
+                    return {
+                        ...nation,
+                        ...losses,
+                        totalKilled,
+                        casualtyRate
+                    };
+                });
+
+                AppState.aggregatedData = {
+                    meta: dati1GM.meta,
+                    nations: mergedNations,
+                    caporettoPhases: caporetto.phases
+                };
+
+                const dot = document.getElementById("xhr-global-dot");
+                dot.classList.remove("bg-amber-400", "animate-pulse");
+                dot.classList.add("bg-emerald-400");
+
+                renderGlobalContext();
+                renderCaporettoTimelineList();
+                updateCaporettoStep(0);
+                renderStatisticsSection();
+                populateXhrInspectorModal();
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById("footer-status").textContent = "Errore sincronizzazione XHR";
+                document.getElementById("footer-status").className = "text-rose-400";
+            }
+        }
+
+        function formatNumberIT(num) {
+            return new Intl.NumberFormat("it-IT").format(num);
+        }
+
+        function formatCompactIT(num) {
+            if (num >= 1000000) {
+                return (num / 1000000).toFixed(1).replace(".", ",") + " Mln";
+            }
+            return formatNumberIT(num);
+        }
+
+        function renderGlobalContext() {
+            const { meta, nations } = AppState.aggregatedData;
+            document.getElementById("context-period").textContent = meta.period;
+            document.getElementById("context-title").textContent = meta.title;
+            document.getElementById("context-summary").textContent = meta.summary;
+
+            const totalMobilized = nations.reduce((acc, n) => acc + n.mobilized, 0);
+            const totalMilitaryKilled = nations.reduce((acc, n) => acc + n.militaryKilled, 0);
+
+            document.getElementById("kpi-global-mobilized").textContent = formatCompactIT(totalMobilized);
+            document.getElementById("kpi-global-killed").textContent = formatCompactIT(totalMilitaryKilled);
+            document.getElementById("kpi-global-nations").textContent = `${nations.length} Potenze`;
+        }
+
+        function getFilteredPhases() {
+            return AppState.aggregatedData.caporettoPhases.filter(phase => {
+                const matchSector = AppState.selectedSector === "ALL" || phase.sector === AppState.selectedSector;
+                const matchCommander = AppState.selectedCommander === "ALL" || phase.commanders.includes(AppState.selectedCommander);
+                return matchSector && matchCommander;
+            });
+        }
+
+        function renderCaporettoTimelineList() {
+            const container = document.getElementById("caporetto-timeline-listbox");
+            const filtered = getFilteredPhases();
+            document.getElementById("events-count-badge").textContent = `${filtered.length} ${filtered.length === 1 ? "evento" : "eventi"}`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="p-4 text-center text-xs text-pergamena-800 bg-pergamena-100 rounded-xl border border-pergamena-300">
+                        Nessun evento operativo corrisponde ai filtri selezionati.
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(phase => {
+                const isActive = phase.id === AppState.currentStepIndex;
+                return `
+                    <button type="button"
+                        role="option"
+                        aria-selected="${isActive}"
+                        data-phase-id="${phase.id}"
+                        class="timeline-item-btn w-full text-left p-3 rounded-xl border transition-all flex items-start gap-3 ${
+                            isActive
+                                ? "bg-grigioverde-800 text-pergamena-50 border-oro-500 shadow-sm"
+                                : "bg-pergamena-100/70 hover:bg-pergamena-200/80 text-pergamena-900 border-pergamena-300"
+                        }">
+                        <span class="shrink-0 w-6 h-6 rounded-full font-mono text-xs font-bold flex items-center justify-center mt-0.5 ${
+                            isActive ? "bg-bordeaux-600 text-white" : "bg-pergamena-300 text-pergamena-900"
+                        }">
+                            ${phase.id + 1}
+                        </span>
+                        <div class="min-w-0 flex-grow">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-mono text-[11px] font-semibold ${isActive ? "text-oro-500" : "text-bordeaux-700"}">
+                                    ${phase.dateShort}
+                                </span>
+                                <span class="text-[10px] px-1.5 py-0.5 rounded ${
+                                    isActive ? "bg-grigioverde-700 text-pergamena-200" : "bg-pergamena-200 text-pergamena-800"
+                                }">
+                                    ${phase.sector}
+                                </span>
+                            </div>
+                            <div class="font-serif font-bold text-xs sm:text-sm mt-0.5 leading-snug">
+                                ${phase.title}
+                            </div>
+                        </div>
+                    </button>
+                `;
+            }).join("");
+
+            container.querySelectorAll(".timeline-item-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    stopAnimation();
+                    const phaseId = Number(btn.getAttribute("data-phase-id"));
+                    updateCaporettoStep(phaseId);
+                });
+            });
+        }
+
+        function updateCaporettoStep(index) {
+            const phases = AppState.aggregatedData.caporettoPhases;
+            if (index < 0) index = phases.length - 1;
+            if (index >= phases.length) index = 0;
+
+            AppState.currentStepIndex = index;
+            const phase = phases[index];
+
+            document.getElementById("map-phase-subtitle").textContent = `Fase selezionata: ${phase.dateShort} - ${phase.title}`;
+            document.getElementById("map-date-badge").textContent = phase.dateShort;
+            document.getElementById("step-counter").textContent = index + 1;
+            document.getElementById("step-total").textContent = phases.length;
+            document.getElementById("timeline-slider").value = index;
+
+            document.getElementById("detail-sector").textContent = phase.sector;
+            document.getElementById("detail-commander").textContent = phase.commanderLabel;
+            document.getElementById("detail-title").textContent = `${phase.dateFull} — ${phase.title}`;
+            document.getElementById("detail-description").textContent = phase.description;
+            document.getElementById("detail-advance").textContent = phase.advanceKm;
+            document.getElementById("detail-prisoners").textContent = phase.prisonersIta;
+            document.getElementById("detail-tactic").textContent = phase.tactic;
+
+            document.getElementById("svg-front-line").setAttribute("d", phase.frontPath);
+            document.getElementById("svg-occupied-zone").setAttribute("points", phase.occupiedPoints);
+
+            const pulseMarker = document.getElementById("marker-caporetto-pulse");
+            pulseMarker.setAttribute("cx", phase.focusCoords.cx);
+            pulseMarker.setAttribute("cy", phase.focusCoords.cy);
+
+            const attackGroup = document.getElementById("svg-attack-vectors");
+            attackGroup.innerHTML = phase.attackArrows.map(arr => `
+                <line x1="${arr.x1}" y1="${arr.y1}" x2="${arr.x2}" y2="${arr.y2}"
+                      stroke="#8b2626" stroke-width="3.5" class="animate-arrow-attack"
+                      marker-end="url(#arrow-central)" />
+            `).join("");
+
+            const retreatGroup = document.getElementById("svg-retreat-vectors");
+            retreatGroup.innerHTML = phase.retreatArrows.map(arr => `
+                <line x1="${arr.x1}" y1="${arr.y1}" x2="${arr.x2}" y2="${arr.y2}"
+                      stroke="#2f5d62" stroke-width="3" class="animate-arrow-retreat"
+                      marker-end="url(#arrow-italy)" />
+            `).join("");
+
+            renderCaporettoTimelineList();
+            const activeBtn = document.querySelector(`#caporetto-timeline-listbox [data-phase-id="${index}"]`);
+            if (activeBtn) {
+                activeBtn.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+        }
+
+        function jumpToCaporettoStep(stepIndex) {
+            stopAnimation();
+            AppState.selectedSector = "ALL";
+            AppState.selectedCommander = "ALL";
+            document.getElementById("filter-sector").value = "ALL";
+            document.getElementById("filter-commander").value = "ALL";
+            updateCaporettoStep(stepIndex);
+            document.getElementById("sezione-caporetto").scrollIntoView({ behavior: "smooth" });
+        }
+
+        function startAnimation() {
+            if (AppState.isPlaying) return;
+            AppState.isPlaying = true;
+            document.getElementById("icon-play-pause").className = "fa-solid fa-pause";
+            document.getElementById("label-play-pause").textContent = "Pausa Animazione";
+            AppState.playInterval = setInterval(() => {
+                updateCaporettoStep(AppState.currentStepIndex + 1);
+            }, 2600);
+        }
+
+        function stopAnimation() {
+            AppState.isPlaying = false;
+            clearInterval(AppState.playInterval);
+            document.getElementById("icon-play-pause").className = "fa-solid fa-play";
+            document.getElementById("label-play-pause").textContent = "Avvia Animazione";
+        }
+
+        function renderStatisticsSection() {
+            const filteredNations = AppState.aggregatedData.nations.filter(n =>
+                AppState.selectedCoalition === "ALL" || n.coalition === AppState.selectedCoalition
+            );
+
+            const maxTotalKilled = Math.max(...AppState.aggregatedData.nations.map(n => n.totalKilled));
+            const chartContainer = document.getElementById("casualties-chart-container");
+
+            chartContainer.innerHTML = filteredNations
+                .slice()
+                .sort((a, b) => b.totalKilled - a.totalKilled)
+                .map(n => {
+                    const milPct = ((n.militaryKilled / maxTotalKilled) * 100).toFixed(1);
+                    const civPct = ((n.civilianKilled / maxTotalKilled) * 100).toFixed(1);
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-medium">
+                                <span class="font-bold text-pergamena-900">
+                                    ${n.name}
+                                    <span class="text-[10px] font-normal px-1.5 py-0.2 rounded ml-1 ${
+                                        n.coalition === "Intesa" ? "bg-grigioverde-100 text-grigioverde-800" : "bg-bordeaux-700/10 text-bordeaux-800"
+                                    }">${n.coalition}</span>
+                                </span>
+                                <span class="font-mono text-pergamena-800">${formatNumberIT(n.totalKilled)} tot.</span>
+                            </div>
+                            <div class="w-full h-3.5 bg-pergamena-200 rounded-full overflow-hidden flex border border-pergamena-300">
+                                <div style="width: ${milPct}%" class="bg-bordeaux-700 h-full transition-all duration-500" title="Militari: ${formatNumberIT(n.militaryKilled)}"></div>
+                                <div style="width: ${civPct}%" class="bg-oro-500 h-full transition-all duration-500" title="Civili: ${formatNumberIT(n.civilianKilled)}"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+
+            const tbody = document.getElementById("nations-stats-tbody");
+            tbody.innerHTML = filteredNations.map(n => `
+                <tr class="hover:bg-pergamena-100/80 transition-colors ${n.code === "ITA" ? "bg-oro-500/10 font-semibold" : ""}">
+                    <td class="py-2.5 px-2.5 text-pergamena-900">
+                        ${n.name}
+                        ${n.code === "ITA" ? '<span class="ml-1 text-[10px] bg-bordeaux-700 text-white px-1.5 py-0.5 rounded">Focus</span>' : ""}
+                    </td>
+                    <td class="py-2.5 px-2 text-right font-mono text-xs">${formatNumberIT(n.mobilized)}</td>
+                    <td class="py-2.5 px-2 text-right font-mono text-xs">${formatNumberIT(n.artillery)}</td>
+                    <td class="py-2.5 px-2 text-right font-mono text-xs">${formatNumberIT(n.aircraft)}</td>
+                    <td class="py-2.5 px-2.5 text-right font-mono text-xs font-bold text-bordeaux-700">${n.casualtyRate}%</td>
+                </tr>
+            `).join("");
+        }
+
+        function populateXhrInspectorModal() {
+            const logContainer = document.getElementById("xhr-log-entries");
+            logContainer.innerHTML = AppState.xhrLogs.map(log => `
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-grigioverde-800 pb-1 last:border-none">
+                    <span>[GET] ${log.endpoint}</span>
+                    <span>HTTP ${log.status} OK • ${log.bytes} bytes • ${log.durationMs} ms</span>
+                </div>
+            `).join("");
+
+            const preview = {
+                joinedNationsSample: AppState.aggregatedData.nations.slice(0, 2),
+                caporettoPhasesCount: AppState.aggregatedData.caporettoPhases.length
+            };
+            document.getElementById("xhr-aggregated-preview").textContent = JSON.stringify(preview, null, 2);
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            bootstrapHistoricalArchive();
+
+            document.getElementById("btn-play-pause").addEventListener("click", () => {
+                if (AppState.isPlaying) stopAnimation();
+                else startAnimation();
+            });
+
+            document.getElementById("btn-prev-step").addEventListener("click", () => {
+                stopAnimation();
+                updateCaporettoStep(AppState.currentStepIndex - 1);
+            });
+
+            document.getElementById("btn-next-step").addEventListener("click", () => {
+                stopAnimation();
+                updateCaporettoStep(AppState.currentStepIndex + 1);
+            });
+
+            document.getElementById("timeline-slider").addEventListener("input", (e) => {
+                stopAnimation();
+                updateCaporettoStep(Number(e.target.value));
+            });
+
+            document.getElementById("filter-sector").addEventListener("change", (e) => {
+                AppState.selectedSector = e.target.value;
+                renderCaporettoTimelineList();
+                const filtered = getFilteredPhases();
+                if (filtered.length > 0 && !filtered.some(p => p.id === AppState.currentStepIndex)) {
+                    updateCaporettoStep(filtered[0].id);
+                }
+            });
+
+            document.getElementById("filter-commander").addEventListener("change", (e) => {
+                AppState.selectedCommander = e.target.value;
+                renderCaporettoTimelineList();
+                const filtered = getFilteredPhases();
+                if (filtered.length > 0 && !filtered.some(p => p.id === AppState.currentStepIndex)) {
+                    updateCaporettoStep(filtered[0].id);
+                }
+            });
+
+            document.querySelectorAll(".coalition-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    document.querySelectorAll(".coalition-btn").forEach(b => {
+                        b.classList.remove("bg-grigioverde-800", "text-white", "shadow-xs");
+                        b.classList.add("text-pergamena-900");
+                    });
+                    btn.classList.add("bg-grigioverde-800", "text-white", "shadow-xs");
+                    btn.classList.remove("text-pergamena-900");
+
+                    AppState.selectedCoalition = btn.getAttribute("data-coalition");
+                    renderStatisticsSection();
+                });
+            });
+
+            const modal = document.getElementById("xhr-modal");
+            document.getElementById("btn-inspect-xhr").addEventListener("click", () => modal.classList.remove("hidden"));
+            document.getElementById("btn-close-xhr-modal").addEventListener("click", () => modal.classList.add("hidden"));
+            modal.addEventListener("click", (e) => {
+                if (e.target === modal) modal.classList.add("hidden");
+            });
+        });
+    </script>
+</body>
+</html>
